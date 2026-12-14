@@ -40,7 +40,7 @@ const fontSans = Outfit({ subsets: ["latin"], display: "swap" })
 const fontMono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], display: "swap" })
 
 /* ─── CONFIG ────────────────────────────────────────────────────────────────── */
-const BUSINESS_ENQUIRY_ENDPOINT = "https://nyaymitra-backend-production.up.railway.app/api/v1/demo-requests" || ""
+const BUSINESS_ENQUIRY_ENDPOINT = "https://nyaymitra-backend-production.up.railway.app/api/v1/demo-requests";
 
 const WA_BASE = "https://wa.me/919661644025?text="
 const wa = (m: string) => WA_BASE + encodeURIComponent(m)
