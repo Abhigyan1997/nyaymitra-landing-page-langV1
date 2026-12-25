@@ -3,1298 +3,447 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import Link from "next/link"
-import {
-    Shield, Lock, Truck, Send, Clock, MapPin, FileText, Mail, Phone,
-    Package, CheckCircle, AlertCircle, Info, ArrowLeft, Sparkles,
-    Menu, X, ChevronRight, BookOpen, Globe, Scale, Users
-} from "lucide-react"
+import { Scale, Shield, Users, UserCheck, Ban, RefreshCw, Mail, Phone, Clock, AlertCircle, ChevronRight, BookOpen, ArrowLeft, Sparkles, CheckCircle, Gavel, Menu, X, Lock, Truck, Send, MapPin, FileText, Package, Info } from "lucide-react"
 
-/* ─── GLOBAL STYLES (same as privacy page) ──────────────────────────────────── */
-const GlobalStyles = () => (
-    <style>{`
-    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap');
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0c0b09;--ink-2:#1a1916;--ink-3:#2e2c28;--ink-4:#5c5850;--ink-5:#8a8680;--ink-6:#b8b4ae;--ink-7:#e0ddd8;--ink-8:#f2f0eb;--ink-9:#faf8f4;--white:#fffefb;--gold:#c9a84c;--gold-lt:#e2c87a;--gold-dk:#8b6d22;--gold-pale:#fdf6e0;--gold-rich:#d4a843;--red:#c0392b;--green:#15803d;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Outfit',system-ui,sans-serif;--mono:'DM Mono',monospace;--radius:8px;--radius-lg:14px;--radius-xl:20px}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-300% center}100%{background-position:300% center}}
+@keyframes glowPulse{0%,100%{opacity:.4}50%{opacity:.9}}
+@keyframes mobileMenuFade{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .65s cubic-bezier(.16,1,.3,1),transform .65s cubic-bezier(.16,1,.3,1)}
+.reveal.is-on{opacity:1;transform:translateY(0)}
+.gold-text{background:linear-gradient(115deg,var(--gold-dk) 0%,var(--gold) 30%,var(--gold-lt) 52%,var(--gold) 70%,var(--gold-dk) 100%);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 7s linear infinite}
+.nav-link{font-size:13px;font-weight:500;color:var(--ink-4);text-decoration:none;padding:7px 13px;border-radius:6px;transition:all .16s}
+.nav-link:hover{color:var(--ink);background:var(--ink-8)}
+.mobile-nav-link{font-size:16px;font-weight:500;color:var(--ink-3);text-decoration:none;padding:12px 0;width:100%;border-bottom:1px solid var(--ink-8);display:flex;align-items:center;gap:12px}
+.mobile-nav-link:last-child{border-bottom:none}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:10px 18px;font-size:12.5px;color:var(--ink-4);text-decoration:none;border-left:2px solid transparent;transition:all .2s cubic-bezier(.16,1,.3,1)}
+.sidebar-link:hover{color:var(--ink);background:var(--ink-9);border-left-color:var(--gold);padding-left:20px}
+.sidebar-link.active{color:var(--gold-dk);background:var(--gold-pale);border-left-color:var(--gold);font-weight:600}
+.content-card{background:var(--white);border:1px solid var(--ink-7);border-radius:var(--radius-lg);padding:36px;transition:border-color .25s;scroll-margin-top:100px}
+.content-card:hover{border-color:var(--ink-5)}
+.content-card.gold-accent{background:var(--gold-pale);border-color:rgba(201,168,76,.3)}
+.bullet-item{display:flex;align-items:flex-start;gap:12px;font-size:13.5px;color:var(--ink-3);line-height:1.8;padding:10px 0;border-bottom:1px solid var(--ink-8)}
+.bullet-item:last-child{border-bottom:none}
+.bullet-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:3px}
+.contact-row{display:flex;align-items:center;gap:14px;padding:16px 20px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);border-radius:var(--radius);text-decoration:none;transition:all .22s cubic-bezier(.16,1,.3,1)}
+.contact-row:hover{border-color:var(--gold);background:rgba(201,168,76,.08);transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,.12)}
+.btn-ink,.btn-ghost{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;border-radius:var(--radius);text-decoration:none;transition:all .22s}
+.btn-ink{background:var(--ink);color:var(--white);font-weight:600;padding:9px 18px}
+.btn-ink:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(12,11,9,.25)}
+.btn-ghost{color:var(--ink-3);font-weight:500;padding:9px 16px;border:1.5px solid var(--ink-7)}
+.btn-ghost:hover{background:var(--ink-9);border-color:var(--ink-5);color:var(--ink)}
+.foot-link{font-size:12px;color:rgba(255,255,255,.3);text-decoration:none;padding:4px 10px;border-radius:6px;transition:all .16s}
+.foot-link:hover{color:rgba(255,255,255,.65)}
+.desktop-only{display:none!important}
+@media(min-width:769px){.desktop-only{display:inline-flex!important}.mobile-only{display:none!important}}
+.content-card a{color:var(--gold-dk)}
+.data-card{transition:all .22s}.data-card:hover{border-color:var(--gold)!important;transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,.08)}
+@media(max-width:768px){.stats-grid{grid-template-columns:1fr!important}.timeline-table{font-size:11px!important}.timeline-table td,.timeline-table th{padding:12px 8px!important}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--ink-9)}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}::-webkit-scrollbar-thumb:hover{background:var(--gold-dk)}
+::selection{background:var(--gold-pale);color:var(--gold-dk)}
+@media(max-width:768px){.hero-title{font-size:clamp(38px,10vw,64px)!important}.content-card{padding:24px 20px}.layout-grid{grid-template-columns:1fr!important}.sidebar-wrap{display:none!important}.contact-grid{grid-template-columns:1fr!important}.hero-pad{padding:56px 20px 72px!important}.main-pad{padding:32px 20px!important}}
+`
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+const row = (gap: number, align = "center"): React.CSSProperties => ({ display: "flex", alignItems: align, gap })
+const serif = (size: React.CSSProperties["fontSize"], color = "var(--ink)"): React.CSSProperties => ({ fontFamily: "var(--serif)", fontSize: size, fontWeight: 600, color, letterSpacing: "-0.02em", lineHeight: 1.2 })
+const mono = (size: number, color: string): React.CSSProperties => ({ fontFamily: "var(--mono)", fontSize: size, color, letterSpacing: "0.14em" })
+const box = (size: number, radius: number | string, background: string, border = "none"): React.CSSProperties => ({ width: size, height: size, borderRadius: radius, background, border, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" })
+const icon = (size: number, color = "var(--gold-dk)"): React.CSSProperties => ({ width: size, height: size, color, flexShrink: 0 })
 
-    :root {
-      --ink:        #0c0b09;
-      --ink-2:      #1a1916;
-      --ink-3:      #2e2c28;
-      --ink-4:      #5c5850;
-      --ink-5:      #8a8680;
-      --ink-6:      #b8b4ae;
-      --ink-7:      #e0ddd8;
-      --ink-8:      #f2f0eb;
-      --ink-9:      #faf8f4;
-      --white:      #fffefb;
-      --gold:       #c9a84c;
-      --gold-lt:    #e2c87a;
-      --gold-dk:    #8b6d22;
-      --gold-pale:  #fdf6e0;
-      --gold-rich:  #d4a843;
-      --red:        #c0392b;
-      --green:      #15803d;
-      --serif:      'Cormorant Garamond', Georgia, serif;
-      --sans:       'Outfit', system-ui, sans-serif;
-      --mono:       'DM Mono', monospace;
-      --radius:     8px;
-      --radius-lg:  14px;
-      --radius-xl:  20px;
-    }
-
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--white);
-      color: var(--ink);
-      font-family: var(--sans);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    @keyframes fadeUp   { from { opacity:0; transform:translateY(24px) } to { opacity:1; transform:translateY(0) } }
-    @keyframes shimmer  { 0%{background-position:-300% center} 100%{background-position:300% center} }
-    @keyframes glowPulse { 0%,100%{opacity:0.4} 50%{opacity:0.9} }
-    @keyframes mobileMenuFade {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.65s cubic-bezier(0.16,1,0.3,1), transform 0.65s cubic-bezier(0.16,1,0.3,1);
-    }
-    .reveal.is-on { opacity:1; transform:translateY(0); }
-
-    .gold-text {
-      background: linear-gradient(115deg, var(--gold-dk) 0%, var(--gold) 30%, var(--gold-lt) 52%, var(--gold) 70%, var(--gold-dk) 100%);
-      background-size: 300% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      animation: shimmer 7s linear infinite;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      font-family: var(--mono);
-      font-size: 8.5px;
-      font-weight: 500;
-      letter-spacing: 0.26em;
-      text-transform: uppercase;
-      color: var(--gold-dk);
-    }
-    .eyebrow::before, .eyebrow::after {
-      content: '';
-      width: 24px;
-      height: 1px;
-      background: linear-gradient(90deg, var(--gold-dk), var(--gold));
-      flex-shrink: 0;
-    }
-
-    .nav-link {
-      font-family: var(--sans);
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-4);
-      text-decoration: none;
-      padding: 7px 13px;
-      border-radius: 6px;
-      transition: all 0.16s;
-    }
-    .nav-link:hover { color: var(--ink); background: var(--ink-8); }
-
-    .mobile-nav-link {
-      font-family: var(--sans);
-      font-size: 16px;
-      font-weight: 500;
-      color: var(--ink-3);
-      text-decoration: none;
-      padding: 12px 0;
-      width: 100%;
-      transition: all 0.16s;
-      border-bottom: 1px solid var(--ink-8);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .mobile-nav-link:active {
-      background: var(--ink-9);
-    }
-
-    .sidebar-link {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 18px;
-      font-family: var(--sans);
-      font-size: 12.5px;
-      font-weight: 400;
-      color: var(--ink-4);
-      text-decoration: none;
-      border-left: 2px solid transparent;
-      transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
-      cursor: pointer;
-    }
-    .sidebar-link:hover {
-      color: var(--ink);
-      background: var(--ink-9);
-      border-left-color: var(--gold);
-      padding-left: 20px;
-    }
-    .sidebar-link.active {
-      color: var(--gold-dk);
-      background: var(--gold-pale);
-      border-left-color: var(--gold);
-      font-weight: 600;
-    }
-
-    .content-card {
-      background: var(--white);
-      border: 1px solid var(--ink-7);
-      border-radius: var(--radius-lg);
-      padding: 36px 36px;
-      transition: border-color 0.25s;
-      scroll-margin-top: 100px;
-    }
-    .content-card:hover { border-color: var(--ink-5); }
-    .content-card.gold-accent {
-      background: var(--gold-pale);
-      border-color: rgba(201,168,76,0.3);
-    }
-    .content-card.dark-accent {
-      background: var(--ink);
-      border-color: rgba(255,255,255,0.06);
-    }
-
-    .btn-ink {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--ink);
-      color: var(--white);
-      font-family: var(--sans);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 9px 18px;
-      border-radius: var(--radius);
-      border: none;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.16,1,0.3,1);
-    }
-    .btn-ink:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 28px rgba(12,11,9,0.25);
-    }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: transparent;
-      color: var(--ink-3);
-      font-family: var(--sans);
-      font-size: 12.5px;
-      font-weight: 500;
-      padding: 9px 16px;
-      border-radius: var(--radius);
-      border: 1.5px solid var(--ink-7);
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.22s;
-    }
-    .btn-ghost:hover {
-      background: var(--ink-9);
-      border-color: var(--ink-5);
-      color: var(--ink);
-    }
-
-    .desktop-nav-items {
-      display: none !important;
-    }
-    .mobile-menu-button {
-      display: inline-flex !important;
-    }
-    .sidebar-wrap {
-      display: block !important;
-    }
-
-    @media (min-width: 769px) {
-      .desktop-nav-items {
-        display: flex !important;
-        align-items: center;
-        gap: 8px;
-      }
-      .mobile-menu-button {
-        display: none !important;
-      }
-      .sidebar-wrap {
-        display: block !important;
-      }
-    }
-
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: var(--ink-9); }
-    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--gold-dk); }
-    ::selection { background: var(--gold-pale); color: var(--gold-dk); }
-
-    @media (max-width: 768px) {
-      .hero-title { font-size: clamp(38px, 10vw, 64px) !important; }
-      .content-card { padding: 24px 20px !important; }
-      .layout-grid { grid-template-columns: 1fr !important; }
-      .sidebar-sticky { position: static !important; }
-      .sidebar-wrap { display: none !important; }
-      .hero-pad { padding: 56px 20px 72px !important; }
-      .main-pad { padding: 32px 20px !important; }
-      .data-grid { grid-template-columns: 1fr !important; }
-      .rights-grid { grid-template-columns: 1fr !important; }
-      .security-badge-wrap { gap: 8px !important; }
-      .footer-container { flex-direction: column; align-items: center; text-align: center; gap: 16px; }
-      .stats-grid { grid-template-columns: 1fr !important; }
-      .service-grid { grid-template-columns: 1fr !important; }
-      .timeline-table { font-size: 11px; }
-      .timeline-table td, .timeline-table th { padding: 12px 8px !important; }
-    }
-  `}</style>
-)
-
-/* ─── REVEAL HELPER ──────────────────────────────────────────────────────────── */
 function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
     const ref = useRef<HTMLDivElement>(null)
     useEffect(() => {
-        const el = ref.current; if (!el) return
-        const tid = setTimeout(() => {
-            const obs = new IntersectionObserver(([e]) => {
-                if (e.isIntersecting) { el.classList.add("is-on"); obs.disconnect() }
-            }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" })
-            obs.observe(el)
-            return () => obs.disconnect()
-        }, 60)
-        return () => clearTimeout(tid)
+        const el = ref.current
+        if (!el) return
+        const obs = new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) { el.classList.add("is-on"); obs.disconnect() }
+        }, { threshold: 0.05, rootMargin: "0px 0px -20px 0px" })
+        const tid = setTimeout(() => obs.observe(el), 60)
+        return () => { clearTimeout(tid); obs.disconnect() }
     }, [])
     return <div ref={ref} className="reveal" style={{ transitionDelay: `${delay}ms` }}>{children}</div>
 }
 
-/* ─── DATA ───────────────────────────────────────────────────────────────────── */
-const NAV_ITEMS = [
-    { href: "#digital", label: "Digital Delivery", icon: Send },
-    { href: "#physical", label: "Physical Courier", icon: Truck },
-    { href: "#timeline", label: "Delivery Timeline", icon: Clock },
-    { href: "#tracking", label: "Order Tracking", icon: MapPin },
-    { href: "#faq", label: "FAQ", icon: FileText },
-    { href: "#contact", label: "Contact Support", icon: Mail },
+const LAST_UPDATED = "December 2026" // Set to the approved date before publishing
+
+const POLICIES = [
+    {
+        id: "onboarding", label: "Onboarding", icon: Users, eyebrow: "Activation", title: "Workspace &", italic: "Subscriptions", items: [
+            "Business workspace onboarding and subscription activation begin once the required registration details, authorisations and payment confirmation are received.",
+            "Features, users and usage limits depend on your plan or agreement.",
+            "We confirm activation by email or in the platform.",
+        ]
+    },
+    {
+        id: "managed", label: "Managed Services", icon: Shield, eyebrow: "Coordination", title: "Managed Legal", italic: "Services", items: [
+            "Retainer work is delivered according to the agreed scope, priorities and billing period.",
+            "We coordinate with independent lawyers, Chartered Accountants, Company Secretaries, auditors and other professionals as your matter requires.",
+            "Professionals remain responsible for their own advice, certifications and filings. NyayMitra is not a law firm.",
+        ]
+    },
+    {
+        id: "ai", label: "AI Deliverables", icon: Sparkles, eyebrow: "Where available", title: "AI-Powered", italic: "Intelligence", items: [
+            "Contract analysis, compliance insights and risk summaries are delivered digitally, where included in your service.",
+            "Planned features are not part of the current service.",
+            "AI outputs require appropriate human review and are not professional legal advice.",
+        ]
+    },
+    {
+        id: "filings", label: "Filings & Audits", icon: FileText, eyebrow: "Regulatory", title: "Filings &", italic: "Audit Coordination", items: [
+            "Corporate filings and regulatory support proceed after you provide documents, approvals and any required signatures and fees.",
+            "Delivery evidence may include an acknowledgement or reference number where the authority issues one.",
+            "Environmental and e-waste audits are coordinated with independent professionals. Site visits and reports depend on access, information and auditor availability.",
+        ]
+    },
+    {
+        id: "projects", label: "Projects & Milestones", icon: Package, eyebrow: "Engagements", title: "Projects &", italic: "Milestones", items: [
+            "Project work may be delivered in stages or milestones set out in the proposal or statement of work.",
+            "Review each deliverable and send comments or approval within the agreed period.",
+            "Changes in scope may change timelines and fees, and will be agreed with you.",
+        ]
+    },
 ]
 
 const DIGITAL_SERVICES = [
-    {
-        title: "Legal Documents (Contracts, Agreements, Notices)",
-        items: [
-            "Instant generation for standard templates",
-            "Delivery via email & NyayMitra dashboard",
-            "WhatsApp delivery option available",
-            "Downloadable PDF format with digital signatures",
-        ],
-        icon: FileText,
-    },
-    {
-        title: "Legal Reviews & Consultations",
-        items: [
-            "Lawyer-reviewed documents within 24 hours",
-            "Detailed analysis sent to your registered email",
-            "Follow-up consultation available via video/chat",
-            "Document version tracking included",
-        ],
-        icon: Shield,
-    },
-    {
-        title: "Remote Notarization",
-        items: [
-            "Digitally notarized documents instantly",
-            "Shared via email and dashboard",
-            "Blockchain-verified certificates",
-            "Physical courier option available",
-        ],
-        icon: CheckCircle,
-    },
+    { title: "Contracts & Legal Documents", icon: FileText, items: ["Contracts, agreements, notices and other legal documents", "Shared through your dashboard, email or another agreed channel", "Format and execution method as agreed"] },
+    { title: "Compliance Reports", icon: Shield, items: ["Compliance reports, trackers and review notes", "Delivered digitally according to the agreed scope", "Professional review where included in your service"] },
 ]
 
 const TIMELINE_ROWS = [
-    ["Standard Templates", "Digital", "Instant"],
-    ["Custom Documents", "Digital", "24–48 hours"],
-    ["Lawyer Review", "Digital", "Within 24 hours"],
-    ["Remote Notarization", "Digital", "1–2 Business Days"],
-    ["Physical Notarized Copy", "Courier", "3–5 Business Days"],
-    ["Express Shipping", "Courier", "1–2 Business Days"],
+    ["Workspace & subscription", "Digital", "After details and payment are confirmed"],
+    ["Documents & contracts", "Digital", "As per agreed scope"],
+    ["Retainer services", "Digital", "As per priorities and billing period"],
+    ["Projects", "Digital", "As per agreed milestones"],
+    ["Filings & regulatory work", "Digital", "Depends on inputs and authority processing"],
+    ["Audit coordination", "Digital", "Depends on site access and availability"],
+    ["Physical documents", "Courier", "Depends on dispatch and destination"],
 ]
 
-const TRACKING_ITEMS = [
-    "Email confirmation with tracking number",
-    "SMS notification with tracking link",
-    "Real-time updates in your NyayMitra dashboard",
+const DELAYS = [
+    "Timelines depend on agreed scope, complete documents, approvals, payment confirmation and professional availability.",
+    "Government portals, regulators, courts, banks, couriers and other third parties may cause delays outside our control.",
+    "Submitting a filing does not guarantee approval or a particular processing time.",
+    "We will tell you about material delays that we know of and discuss next steps.",
 ]
-
+const CLIENT = [
+    "Provide accurate and complete information and documents.",
+    "Give approvals, signatures and clarifications in time.",
+    "Keep authorised contacts and delivery addresses up to date.",
+    "Check deliverables and report errors or non-receipt promptly.",
+]
+const TRACKING = [
+    "Progress updates through your dashboard or agreed communication channel",
+    "Delivery confirmation by upload, email or acknowledgement",
+    "Courier tracking reference for physical dispatches, where available",
+    "Escalation through support if a delivery is delayed or disputed",
+]
 const FAQS = [
-    {
-        q: "Is there any shipping charge for digital delivery?",
-        a: "No, digital delivery is completely free. All documents sent via email or dashboard are included in your consultation/service fee.",
-    },
-    {
-        q: "Do you ship internationally?",
-        a: "Currently, physical shipping is available only within India. Digital services are available worldwide.",
-    },
-    {
-        q: "What if my package is delayed or lost?",
-        a: "If your package is delayed beyond 7 business days or lost in transit, we will re-ship your documents at no additional cost. Contact our support team immediately.",
-    },
-    {
-        q: "Can I change my delivery address after shipping?",
-        a: "Address changes are only possible before dispatch. Once shipped, you'll need to coordinate directly with the courier partner using your tracking number.",
-    },
-    {
-        q: "Do you offer express shipping?",
-        a: "Yes, express shipping (1–2 business days) is available at an additional cost. Select the option at checkout.",
-    },
+    ["Is there a charge for digital delivery?", "Ordinary digital delivery has no separate shipping charge. Service fees are as agreed."],
+    ["Do you courier documents internationally?", "Physical shipping is currently available only within India."],
+    ["Who pays courier charges?", "Courier, printing and stamping charges apply as quoted or agreed, unless expressly included."],
+    ["What if a package is delayed or lost?", "Contact support. We will help trace it. Where it is lost in transit, we will re send replaceable documents at no additional courier charge."],
+    ["Can I change the delivery address?", "Please tell us before dispatch. After dispatch, changes depend on the courier."],
 ]
-
 const STATS = [
-    { value: "Instant", label: "Digital Delivery", icon: Send },
-    { value: "24/7", label: "Tracking Available", icon: MapPin },
-    { value: "100%", label: "Secure Delivery", icon: Shield },
-    { value: "50K+", label: "Happy Customers", icon: Users },
+    { value: "Digital First", label: "Online delivery by default", icon: Send },
+    { value: "Scope-Based Delivery", label: "Timelines follow agreed work", icon: Clock },
+    { value: "Confidential Handling", label: "Client material treated with care", icon: Lock },
+    { value: "Professional Coordination", label: "Independent experts as needed", icon: Users },
 ]
 
-/* ─── SECTION HEADER ─────────────────────────────────────────────────────────── */
-function SectionHeader({ eyebrow, title, italic, icon: Icon }: {
-    eyebrow?: string; title: string; italic?: string; icon: any
-}) {
+const NAV_ITEMS = [
+    { href: "#digital", label: "Digital Delivery", icon: Send },
+    ...POLICIES.map(({ id, label, icon }) => ({ href: `#${id}`, label, icon })),
+    { href: "#physical", label: "Physical Courier", icon: Truck },
+    { href: "#timeline", label: "Delivery Timelines", icon: Clock },
+    { href: "#delays", label: "Delays", icon: AlertCircle },
+    { href: "#client", label: "Your Responsibilities", icon: CheckCircle },
+    { href: "#tracking", label: "Progress Tracking", icon: MapPin },
+    { href: "#faq", label: "FAQ", icon: Info },
+    { href: "#contact", label: "Contact Support", icon: Mail },
+]
+
+const para: React.CSSProperties = { fontSize: 14, color: "var(--ink-4)", lineHeight: 1.85, fontWeight: 300 }
+const tile: React.CSSProperties = { padding: 20, border: "1px solid var(--ink-7)", borderRadius: "var(--radius)", background: "var(--white)" }
+
+function Card({ id, eyebrow, title, italic, icon, children }: { id: string; eyebrow: string; title: string; italic?: string; icon: any; children: React.ReactNode }) {
     return (
-        <div style={{ display: "flex", alignItems: "flex-start", gap: 16, marginBottom: 28 }}>
-            <div style={{
-                width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                background: "var(--ink-9)", border: "1px solid var(--ink-7)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                color: "var(--gold-dk)",
-            }}>
-                <Icon style={{ width: 18, height: 18 }} />
+        <Reveal delay={60}>
+            <div id={id} className="content-card">
+                <SectionHeader eyebrow={eyebrow} title={title} italic={italic} icon={icon} />
+                {children}
             </div>
+        </Reveal>
+    )
+}
+
+function BulletList({ items, dotColor = "var(--gold-dk)", dotBg = "var(--gold-pale)", dotBorder = "var(--gold)" }: { items: string[]; dotColor?: string; dotBg?: string; dotBorder?: string }) {
+    return <div>{items.map(item => (
+        <div key={item} className="bullet-item">
+            <div className="bullet-dot" style={{ background: dotBg, border: `1px solid ${dotBorder}` }}><CheckCircle style={icon(9, dotColor)} /></div>
+            <span>{item}</span>
+        </div>
+    ))}</div>
+}
+
+function SectionHeader({ eyebrow, title, italic, icon: Icon }: { eyebrow?: string; title: string; italic?: string; icon: any }) {
+    return (
+        <div style={{ ...row(16, "flex-start"), marginBottom: 28 }}>
+            <div style={box(44, 12, "var(--ink-9)", "1px solid var(--ink-7)")}><Icon style={icon(18)} /></div>
             <div>
-                {eyebrow && (
-                    <span style={{
-                        display: "block",
-                        fontFamily: "var(--mono)", fontSize: "8px", fontWeight: 500,
-                        letterSpacing: "0.22em", textTransform: "uppercase",
-                        color: "var(--gold-dk)", marginBottom: 6,
-                    }}>{eyebrow}</span>
-                )}
-                <h2 style={{
-                    fontFamily: "var(--serif)",
-                    fontSize: "clamp(20px, 3vw, 26px)",
-                    fontWeight: 600, color: "var(--ink)",
-                    letterSpacing: "-0.015em", lineHeight: 1.2,
-                }}>
-                    {title}{" "}
-                    {italic && <em style={{ fontWeight: 300, color: "var(--ink-3)" }}>{italic}</em>}
-                </h2>
+                {eyebrow && <span style={{ ...mono(8, "var(--gold-dk)"), display: "block", textTransform: "uppercase", marginBottom: 6 }}>{eyebrow}</span>}
+                <h2 style={serif("clamp(20px, 3vw, 26px)")}>{title} {italic && <em style={{ fontWeight: 300, color: "var(--ink-3)" }}>{italic}</em>}</h2>
             </div>
         </div>
     )
 }
 
-/* ─── ORNAMENT LINE ──────────────────────────────────────────────────────────── */
-const OrnamentLine = () => (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "20px 0" }}>
+const Ornament = () => (
+    <div style={{ ...row(12), margin: "20px 0" }}>
         <div style={{ width: 40, height: 1, background: "linear-gradient(90deg, var(--gold-dk), var(--gold))" }} />
-        <Truck style={{ width: 9, height: 9, color: "var(--gold)" }} />
+        <Scale style={icon(9, "var(--gold)")} />
         <div style={{ width: 20, height: 1, background: "linear-gradient(90deg, var(--gold), transparent)" }} />
     </div>
 )
 
-/* ─── STAT CARD ──────────────────────────────────────────────────────────────── */
-function StatCard({ value, label, icon: Icon }: { value: string; label: string; icon: any }) {
-    return (
-        <div style={{
-            padding: "20px 16px",
-            textAlign: "center",
-            border: "1px solid var(--ink-7)",
-            borderRadius: "var(--radius)",
-            background: "var(--white)",
-            transition: "all 0.22s",
-        }}
-            onMouseEnter={e => {
-                const el = e.currentTarget as HTMLDivElement
-                el.style.borderColor = "var(--gold)"
-                el.style.transform = "translateY(-3px)"
-                el.style.boxShadow = "0 8px 24px rgba(201,168,76,0.08)"
-            }}
-            onMouseLeave={e => {
-                const el = e.currentTarget as HTMLDivElement
-                el.style.borderColor = "var(--ink-7)"
-                el.style.transform = "translateY(0)"
-                el.style.boxShadow = "none"
-            }}
-        >
-            <div style={{
-                width: 40, height: 40, borderRadius: 10,
-                background: "var(--ink-9)", border: "1px solid var(--ink-7)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                color: "var(--gold-dk)", margin: "0 auto 12px auto",
-            }}>
-                <Icon style={{ width: 16, height: 16 }} />
-            </div>
-            <p style={{
-                fontFamily: "var(--serif)",
-                fontSize: "28px", fontWeight: 600, color: "var(--ink)",
-                lineHeight: 1.2, marginBottom: 4,
-            }}>{value}</p>
-            <p style={{ fontSize: "11px", color: "var(--ink-5)", letterSpacing: "0.03em" }}>{label}</p>
-        </div>
-    )
-}
+const MENU = [
+    { href: "/", label: "Home", icon: ArrowLeft, cls: "btn-ghost" },
+    { href: "/startup-legal", label: "Pricing", icon: BookOpen, cls: "nav-link" },
+    { href: "/contact", label: "Contact", icon: Mail, cls: "nav-link" },
+    { href: "/legal-ai", label: "Legal AI", icon: Sparkles, cls: "btn-ink" },
+]
 
-/* ─── DIGITAL SERVICE CARD ───────────────────────────────────────────────────── */
-function DigitalServiceCard({ title, items, icon: Icon }: { title: string; items: string[]; icon: any }) {
-    return (
-        <div style={{
-            padding: "22px",
-            border: "1px solid var(--ink-7)",
-            borderRadius: "var(--radius)",
-            background: "var(--white)",
-            transition: "all 0.22s",
-        }}
-            onMouseEnter={e => {
-                const el = e.currentTarget as HTMLDivElement
-                el.style.borderColor = "var(--gold)"
-                el.style.transform = "translateY(-2px)"
-                el.style.boxShadow = "0 8px 24px rgba(201,168,76,0.08)"
-            }}
-            onMouseLeave={e => {
-                const el = e.currentTarget as HTMLDivElement
-                el.style.borderColor = "var(--ink-7)"
-                el.style.transform = "translateY(0)"
-                el.style.boxShadow = "none"
-            }}
-        >
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-                <div style={{
-                    width: 36, height: 36, borderRadius: 9,
-                    background: "var(--ink-9)", border: "1px solid var(--ink-7)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    color: "var(--gold-dk)",
-                }}>
-                    <Icon style={{ width: 14, height: 14 }} />
-                </div>
-                <h4 style={{
-                    fontFamily: "var(--serif)", fontSize: "16px",
-                    fontWeight: 600, color: "var(--ink)", margin: 0,
-                }}>{title}</h4>
-            </div>
-            <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
-                {items.map((item, i) => (
-                    <li key={i} style={{
-                        display: "flex", alignItems: "flex-start", gap: 8,
-                        padding: "6px 0", fontSize: "12.5px", color: "var(--ink-4)",
-                        borderBottom: i < items.length - 1 ? "1px solid var(--ink-8)" : "none",
-                    }}>
-                        <span style={{
-                            width: 4, height: 4, borderRadius: "50%",
-                            background: "var(--gold)", flexShrink: 0, marginTop: 6,
-                        }} />
-                        {item}
-                    </li>
-                ))}
-            </ul>
-        </div>
-    )
-}
-
-/* ─── PAGE ───────────────────────────────────────────────────────────────────── */
 export default function ShippingPolicyPage() {
-    const [activeSection, setActiveSection] = useState("digital")
+    const [activeSection, setActiveSection] = useState("introduction")
     const [scrolled, setScrolled] = useState(false)
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [open, setOpen] = useState(false)
 
     useEffect(() => {
         const onScroll = () => {
             setScrolled(window.scrollY > 8)
-            const sections = ["digital", "physical", "timeline", "tracking", "faq", "contact"]
-            for (const id of [...sections].reverse()) {
+            const ids = NAV_ITEMS.map(n => n.href.slice(1))
+            const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+            const current = atBottom ? "contact" : [...ids].reverse().find(id => {
                 const el = document.getElementById(id)
-                if (el && window.scrollY >= el.offsetTop - 120) {
-                    setActiveSection(id); break
-                }
-            }
+                return el && el.getBoundingClientRect().top <= 120
+            })
+            setActiveSection(current ?? "introduction")
         }
         window.addEventListener("scroll", onScroll, { passive: true })
         return () => window.removeEventListener("scroll", onScroll)
     }, [])
 
-    const handleMobileLinkClick = () => {
-        setMobileMenuOpen(false)
-    }
-
     return (
         <>
-            <GlobalStyles />
+            <style dangerouslySetInnerHTML={{ __html: CSS }} />
             <div style={{ minHeight: "100vh", background: "var(--white)" }}>
-
-                {/* ── NAVBAR ───────────────────────────────────────────────────────────── */}
-                <nav style={{
-                    position: "sticky", top: 0, zIndex: 100,
-                    background: scrolled ? "rgba(255,254,251,0.96)" : "var(--white)",
-                    backdropFilter: scrolled ? "blur(24px) saturate(1.4)" : "none",
-                    borderBottom: `1px solid ${scrolled ? "var(--ink-7)" : "transparent"}`,
-                    boxShadow: scrolled ? "0 2px 24px rgba(12,11,9,0.06)" : "none",
-                    transition: "all 0.32s cubic-bezier(0.16,1,0.3,1)",
-                }}>
-                    <div style={{
-                        maxWidth: 1200, margin: "0 auto", padding: "0 20px",
-                        display: "flex", alignItems: "center", justifyContent: "space-between",
-                        height: 66,
-                    }}>
-                        {/* Logo */}
-                        <Link href="/" style={{ display: "flex", alignItems: "center", gap: 11, textDecoration: "none", flexShrink: 0 }}>
-                            <div style={{
-                                width: 38, height: 38, borderRadius: 10,
-                                background: "var(--ink)",
-                                display: "flex", alignItems: "center", justifyContent: "center",
-                                boxShadow: "0 2px 12px rgba(12,11,9,0.2)",
-                                position: "relative", overflow: "hidden", flexShrink: 0,
-                            }}>
-                                <div style={{
-                                    position: "absolute", inset: 0,
-                                    background: "linear-gradient(135deg, rgba(201,168,76,0.15) 0%, transparent 60%)",
-                                }} />
-                                <Scale style={{ color: "var(--gold)", width: 16, height: 16, position: "relative", zIndex: 1 }} />
-                            </div>
-                            <div>
-                                <div style={{
-                                    fontFamily: "var(--serif)", fontSize: "20px", fontWeight: 600,
-                                    color: "var(--ink)", lineHeight: 1, letterSpacing: "-0.02em",
-                                }}>NyayMitra</div>
-                            </div>
+                <nav style={{ position: "sticky", top: 0, zIndex: 100, background: scrolled ? "rgba(255,254,251,0.96)" : "var(--white)", backdropFilter: scrolled ? "blur(24px) saturate(1.4)" : "none", borderBottom: `1px solid ${scrolled ? "var(--ink-7)" : "transparent"}`, boxShadow: scrolled ? "0 2px 24px rgba(12,11,9,0.06)" : "none", transition: "all 0.32s cubic-bezier(0.16,1,0.3,1)" }}>
+                    <div style={{ ...row(8), justifyContent: "space-between", maxWidth: 1500, margin: "0 auto", padding: "0 clamp(20px, 4vw, 64px)", height: 66 }}>
+                        <Link href="/" style={{ ...row(11), textDecoration: "none" }}>
+                            <div style={{ ...box(38, 10, "linear-gradient(135deg, rgba(201,168,76,0.15), transparent 60%), var(--ink)"), boxShadow: "0 2px 12px rgba(12,11,9,0.2)" }}><Scale style={icon(16, "var(--gold)")} /></div>
+                            <div style={{ ...serif(20), lineHeight: 1 }}>NyayMitra</div>
                         </Link>
-
-                        {/* Desktop Navigation */}
-                        <div className="desktop-nav-items" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <Link href="/" className="btn-ghost" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                                <ArrowLeft style={{ width: 13, height: 13 }} />
-                                Home
-                            </Link>
-                            <Link href="/lawyers" className="nav-link" style={{ display: "inline-flex", alignItems: "center" }}>
-                                Find Lawyers
-                            </Link>
-                            <Link href="/legal-ai" className="btn-ink" style={{ display: "inline-flex", alignItems: "center" }}>
-                                <Sparkles style={{ width: 13, height: 13 }} />
-                                Legal AI
-                            </Link>
+                        <div style={row(8)}>
+                            {MENU.map(({ href, label, icon: Icon, cls }) => (
+                                <Link key={href} href={href} className={`${cls} desktop-only`}>
+                                    {(label === "Home" || label === "Legal AI") && <Icon style={{ width: 13, height: 13 }} />}{label}
+                                </Link>
+                            ))}
+                            <button className="mobile-only" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)} style={{ background: "transparent", border: "none", cursor: "pointer", padding: 8 }}>
+                                {open ? <X style={icon(22, "var(--ink)")} /> : <Menu style={icon(22, "var(--ink)")} />}
+                            </button>
                         </div>
-
-                        {/* Mobile Menu Button */}
-                        <button
-                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            className="mobile-menu-button"
-                            style={{
-                                background: "transparent",
-                                border: "none",
-                                cursor: "pointer",
-                                padding: "8px",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                borderRadius: "8px",
-                                transition: "all 0.2s",
-                            }}
-                            aria-label="Menu"
-                        >
-                            {mobileMenuOpen ? (
-                                <X style={{ width: 22, height: 22, color: "var(--ink)" }} />
-                            ) : (
-                                <Menu style={{ width: 22, height: 22, color: "var(--ink)" }} />
-                            )}
-                        </button>
                     </div>
-
-                    {/* Mobile Menu Dropdown */}
-                    {mobileMenuOpen && (
-                        <div style={{
-                            position: "absolute",
-                            top: 66,
-                            left: 0,
-                            right: 0,
-                            background: "var(--white)",
-                            borderBottom: "1px solid var(--ink-7)",
-                            boxShadow: "0 4px 24px rgba(12,11,9,0.08)",
-                            padding: "20px",
-                            animation: "mobileMenuFade 0.3s ease-out",
-                            zIndex: 99,
-                        }}>
-                            <div style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: 4,
-                            }}>
-                                <Link
-                                    href="/"
-                                    className="mobile-nav-link"
-                                    onClick={handleMobileLinkClick}
-                                    style={{ borderTop: "none" }}
-                                >
-                                    <ArrowLeft style={{ width: 18, height: 18, color: "var(--gold-dk)" }} />
-                                    Home
-                                </Link>
-                                <Link
-                                    href="/lawyers"
-                                    className="mobile-nav-link"
-                                    onClick={handleMobileLinkClick}
-                                >
-                                    <Users style={{ width: 18, height: 18, color: "var(--gold-dk)" }} />
-                                    Find Lawyers
-                                </Link>
-                                <Link
-                                    href="/legal-ai"
-                                    className="mobile-nav-link"
-                                    onClick={handleMobileLinkClick}
-                                    style={{ borderBottom: "none" }}
-                                >
-                                    <Sparkles style={{ width: 18, height: 18, color: "var(--gold-dk)" }} />
-                                    Legal AI
-                                </Link>
-                            </div>
+                    {open && (
+                        <div className="mobile-only" style={{ position: "absolute", top: 66, left: 0, right: 0, background: "var(--white)", borderBottom: "1px solid var(--ink-7)", boxShadow: "0 4px 24px rgba(12,11,9,0.08)", padding: 20, animation: "mobileMenuFade 0.3s ease-out" }}>
+                            {MENU.map(({ href, label, icon: Icon }) => (
+                                <Link key={href} href={href} className="mobile-nav-link" onClick={() => setOpen(false)}><Icon style={icon(18)} />{label}</Link>
+                            ))}
                         </div>
                     )}
                 </nav>
 
-                {/* ── HERO ─────────────────────────────────────────────────────────────── */}
-                <section className="hero-pad" style={{
-                    padding: "80px 28px 96px",
-                    position: "relative", overflow: "hidden",
-                    background: "var(--white)",
-                }}>
-                    <div style={{
-                        position: "absolute", inset: 0,
-                        backgroundImage: "linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px)",
-                        backgroundSize: "80px 80px", pointerEvents: "none",
-                    }} />
-                    <div style={{
-                        position: "absolute", right: "-5%", top: "5%",
-                        width: 520, height: 520, opacity: 0.03, pointerEvents: "none",
-                    }}>
-                        <Truck style={{ width: "100%", height: "100%", color: "var(--gold-dk)" }} />
-                    </div>
-
-                    <div style={{ maxWidth: 1200, margin: "0 auto", position: "relative", zIndex: 1 }}>
-                        <div style={{ animation: "fadeUp 0.72s cubic-bezier(0.16,1,0.3,1) both" }}>
-                            <div style={{
-                                display: "inline-flex", alignItems: "center", gap: 9,
-                                padding: "6px 16px 6px 9px",
-                                border: "1px solid var(--ink-7)", borderRadius: 100,
-                                marginBottom: 36, background: "var(--white)",
-                                boxShadow: "0 2px 12px rgba(12,11,9,0.04)",
-                            }}>
-                                <div style={{
-                                    width: 22, height: 22, borderRadius: "50%",
-                                    background: "var(--gold-pale)", border: "1px solid var(--gold)",
-                                    display: "flex", alignItems: "center", justifyContent: "center",
-                                }}>
-                                    <Truck style={{ width: 10, height: 10, color: "var(--gold-dk)" }} />
-                                </div>
-                                <span style={{ fontFamily: "var(--mono)", fontSize: "9.5px", color: "var(--ink-4)", letterSpacing: "0.1em" }}>
-                                    Shipping & Delivery
-                                </span>
-                            </div>
-
-                            <h1 className="hero-title" style={{
-                                fontFamily: "var(--serif)",
-                                fontSize: "clamp(44px, 7vw, 80px)",
-                                fontWeight: 600, lineHeight: 1.08,
-                                letterSpacing: "-0.03em",
-                                color: "var(--ink)", marginBottom: 0,
-                            }}>
-                                Shipping & delivery,<br />
-                                <span className="gold-text" style={{ fontStyle: "italic", fontWeight: 300, display: "inline-block", lineHeight: 1.3 }}>
-                                    done right.
-                                </span>
-                            </h1>
-
-                            <OrnamentLine />
-
-                            <p style={{
-                                fontFamily: "var(--sans)", fontSize: "15px",
-                                color: "var(--ink-4)", lineHeight: 1.85,
-                                maxWidth: 480, marginBottom: 12, fontWeight: 300,
-                            }}>
-                                Fast, secure, and reliable delivery of your legal documents and services digital or physical.
-                            </p>
-
-                            <div style={{
-                                display: "inline-flex", alignItems: "center", gap: 7,
-                                fontFamily: "var(--mono)", fontSize: "9.5px", color: "var(--ink-5)", letterSpacing: "0.1em",
-                            }}>
-                                <Clock style={{ width: 11, height: 11, color: "var(--gold-dk)" }} />
-                                Last updated: {new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-                            </div>
+                <section className="hero-pad" style={{ padding: "80px clamp(28px, 5vw, 80px) 96px", position: "relative", overflow: "hidden" }}>
+                    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", backgroundImage: "radial-gradient(ellipse 70% 60% at 80% 20%, rgba(201,168,76,0.05) 0%, transparent 60%), linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px)", backgroundSize: "100% 100%, 80px 80px, 80px 80px" }} />
+                    <Truck style={{ position: "absolute", right: "-5%", top: "5%", width: 520, height: 520, opacity: 0.03, color: "var(--gold-dk)", pointerEvents: "none" }} />
+                    <div style={{ maxWidth: 1500, margin: "0 auto", position: "relative", animation: "fadeUp 0.72s cubic-bezier(0.16,1,0.3,1) both" }}>
+                        <div style={{ ...row(9), display: "inline-flex", padding: "6px 16px 6px 9px", border: "1px solid var(--ink-7)", borderRadius: 100, marginBottom: 36, background: "var(--white)", boxShadow: "0 2px 12px rgba(12,11,9,0.04)" }}>
+                            <div style={box(22, "50%", "var(--gold-pale)", "1px solid var(--gold)")}><Truck style={icon(10)} /></div>
+                            <span style={mono(9.5, "var(--ink-4)")}>Delivery Policy</span>
                         </div>
+                        <h1 className="hero-title" style={{ ...serif("clamp(44px, 7vw, 80px)"), lineHeight: 1.08, letterSpacing: "-0.03em" }}>
+                            Service Delivery<br />
+                            <span className="gold-text" style={{ fontStyle: "italic", fontWeight: 300, display: "inline-block", lineHeight: 1.3 }}>&amp; Shipping Policy.</span>
+                        </h1>
+                        <Ornament />
+                        <p style={{ fontSize: 15, color: "var(--ink-4)", lineHeight: 1.85, maxWidth: 480, marginBottom: 12, fontWeight: 300 }}>How NyayMitra delivers services and documents, digitally and, where applicable, physically.</p>
+                        <div style={{ ...row(7), ...mono(9.5, "var(--ink-5)") }}><Clock style={icon(11)} />Last updated: {LAST_UPDATED}</div>
                     </div>
                 </section>
-
                 <div style={{ height: 1, background: "var(--ink-7)" }} />
 
-                {/* ── STATS SECTION ────────────────────────────────────────────────────── */}
-                <div style={{ maxWidth: 1200, margin: "0 auto", padding: "56px 28px 0" }}>
+                <div style={{ maxWidth: 1500, margin: "0 auto", padding: "56px clamp(28px, 5vw, 80px) 0" }}>
                     <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16 }}>
-                        {STATS.map((stat, i) => (
-                            <Reveal delay={i * 40} key={i}>
-                                <StatCard value={stat.value} label={stat.label} icon={stat.icon} />
+                        {STATS.map(({ value, label, icon: Icon }, n) => (
+                            <Reveal key={value} delay={n * 40}>
+                                <div className="data-card" style={{ ...tile, textAlign: "center", height: "100%" }}>
+                                    <div style={{ ...box(40, 10, "var(--ink-9)", "1px solid var(--ink-7)"), margin: "0 auto 12px" }}><Icon style={icon(16)} /></div>
+                                    <p style={{ ...serif(21), marginBottom: 4 }}>{value}</p>
+                                    <p style={{ fontSize: 11, color: "var(--ink-5)" }}>{label}</p>
+                                </div>
                             </Reveal>
                         ))}
                     </div>
                 </div>
 
-                {/* ── MAIN LAYOUT ──────────────────────────────────────────────────────── */}
-                <div className="main-pad" style={{ maxWidth: 1200, margin: "0 auto", padding: "56px 28px 96px" }}>
-                    <div className="layout-grid" style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 48, alignItems: "start" }}>
-
-                        {/* ── SIDEBAR ──────────────────────────────────────────────────────── */}
-                        <aside className="sidebar-wrap sidebar-sticky" style={{ position: "sticky", top: 88 }}>
-                            <div style={{
-                                border: "1px solid var(--ink-7)",
-                                borderRadius: "var(--radius-lg)", overflow: "hidden",
-                                background: "var(--white)",
-                            }}>
-                                <div style={{
-                                    padding: "14px 18px",
-                                    borderBottom: "1px solid var(--ink-7)",
-                                    display: "flex", alignItems: "center", gap: 10,
-                                    background: "var(--ink-9)",
-                                }}>
-                                    <div style={{
-                                        width: 28, height: 28, borderRadius: 7,
-                                        background: "var(--ink)", display: "flex", alignItems: "center", justifyContent: "center",
-                                    }}>
-                                        <BookOpen style={{ color: "var(--gold)", width: 12, height: 12 }} />
-                                    </div>
-                                    <span style={{ fontFamily: "var(--serif)", fontSize: "15px", fontWeight: 600, color: "var(--ink)" }}>Contents</span>
+                <div className="main-pad" style={{ maxWidth: 1500, margin: "0 auto", padding: "56px clamp(28px, 5vw, 80px) 96px" }}>
+                    <div className="layout-grid" style={{ display: "grid", gridTemplateColumns: "240px 1fr", gap: 48, alignItems: "start" }}>
+                        <aside className="sidebar-wrap" style={{ position: "sticky", top: 88 }}>
+                            <div style={{ border: "1px solid var(--ink-7)", borderRadius: "var(--radius-lg)", overflow: "hidden" }}>
+                                <div style={{ ...row(10), padding: "14px 18px", borderBottom: "1px solid var(--ink-7)", background: "var(--ink-9)" }}>
+                                    <div style={box(28, 7, "var(--ink)")}><BookOpen style={icon(12, "var(--gold)")} /></div>
+                                    <span style={serif(15)}>Contents</span>
                                 </div>
-
-                                <nav style={{ padding: "6px 0" }}>
+                                <nav style={{ padding: "6px 0", maxHeight: "calc(100vh - 280px)", overflowY: "auto" }}>
                                     {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-                                        const id = href.replace("#", "")
+                                        const on = href === `#${activeSection}`
                                         return (
-                                            <a
-                                                key={href}
-                                                href={href}
-                                                className={`sidebar-link${activeSection === id ? " active" : ""}`}
-                                            >
-                                                <Icon style={{ width: 13, height: 13, flexShrink: 0 }} />
-                                                <span>{label}</span>
-                                                <ChevronRight style={{
-                                                    width: 11, height: 11, marginLeft: "auto",
-                                                    opacity: activeSection === id ? 1 : 0,
-                                                    transition: "opacity 0.2s",
-                                                    color: "var(--gold-dk)",
-                                                }} />
+                                            <a key={href} href={href} className={`sidebar-link${on ? " active" : ""}`}>
+                                                <Icon style={{ width: 13, height: 13, flexShrink: 0 }} /><span>{label}</span>
+                                                <ChevronRight style={{ ...icon(11), marginLeft: "auto", opacity: on ? 1 : 0 }} />
                                             </a>
                                         )
                                     })}
                                 </nav>
-
-                                <div style={{
-                                    margin: 12, padding: "12px 14px",
-                                    background: "var(--gold-pale)", border: "1px solid rgba(201,168,76,0.3)",
-                                    borderRadius: "var(--radius)",
-                                }}>
-                                    <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 6 }}>
-                                        <div style={{
-                                            width: 6, height: 6, borderRadius: "50%", background: "#22c55e",
-                                            animation: "glowPulse 2.5s ease-in-out infinite",
-                                        }} />
-                                        <span style={{ fontFamily: "var(--mono)", fontSize: "8px", color: "var(--gold-dk)", letterSpacing: "0.12em", textTransform: "uppercase" }}>
-                                            Most deliveries are digital
-                                        </span>
+                                <div style={{ margin: 12, padding: "12px 14px", background: "var(--gold-pale)", border: "1px solid rgba(201,168,76,0.3)", borderRadius: "var(--radius)" }}>
+                                    <div style={{ ...row(7), marginBottom: 6 }}>
+                                        <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e", animation: "glowPulse 2.5s ease-in-out infinite" }} />
+                                        <span style={{ ...mono(8, "var(--gold-dk)"), textTransform: "uppercase" }}>Need Help?</span>
                                     </div>
-                                    <p style={{ fontFamily: "var(--sans)", fontSize: "11px", color: "var(--ink-4)", lineHeight: 1.6, fontWeight: 300 }}>
-                                        Instant access to your documents via email and dashboard.
-                                    </p>
+                                    <p style={{ fontSize: 11, color: "var(--ink-4)", lineHeight: 1.6, fontWeight: 300 }}>Questions about a delivery? Our team is here.</p>
+                                    <a href="#contact" style={{ ...row(5), ...mono(8.5, "var(--gold-dk)"), display: "inline-flex", marginTop: 8, fontWeight: 600, textDecoration: "none" }}>Contact us <ChevronRight style={icon(10)} /></a>
                                 </div>
                             </div>
                         </aside>
 
-                        {/* ── CONTENT ──────────────────────────────────────────────────────── */}
                         <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
-
-                            {/* Digital Delivery */}
-                            <Reveal>
-                                <div id="digital" className="content-card" style={{ scrollMarginTop: 100 }}>
-                                    <SectionHeader eyebrow="Instant Access" title="Digital Service" italic="Delivery" icon={Send} />
-                                    <p style={{
-                                        fontFamily: "var(--sans)", fontSize: "14px",
-                                        color: "var(--ink-4)", lineHeight: 1.85,
-                                        marginBottom: 24, fontWeight: 300,
-                                    }}>
-                                        NyayMitra primarily offers digital legal services. Most deliverables are provided electronically for instant access and maximum convenience.
-                                    </p>
-                                    <div className="service-grid" style={{ display: "grid", gap: 16 }}>
-                                        {DIGITAL_SERVICES.map((service, i) => (
-                                            <DigitalServiceCard
-                                                key={i}
-                                                title={service.title}
-                                                items={service.items}
-                                                icon={service.icon}
-                                            />
-                                        ))}
-                                    </div>
+                            <Card id="digital" eyebrow="Primary channel" title="Digital Service" italic="Delivery" icon={Send}>
+                                <p style={{ ...para, marginBottom: 20 }}>NyayMitra Technologies Private Limited is a Legal Operations Partner and AI-powered Legal Operations Platform. Most deliverables are provided electronically. Read this with our <Link href="/terms">Terms &amp; Conditions</Link>, <Link href="/privacy">Privacy Policy</Link> and <Link href="/cancellation">Cancellation &amp; Refund Policy</Link>.</p>
+                                <div style={{ display: "grid", gap: 16 }}>
+                                    {DIGITAL_SERVICES.map(({ title, items, icon: Icon }) => (
+                                        <div key={title} className="data-card" style={tile}>
+                                            <div style={{ ...row(12), marginBottom: 10 }}><div style={box(36, 9, "var(--ink-9)", "1px solid var(--ink-7)")}><Icon style={icon(14)} /></div><h4 style={serif(16)}>{title}</h4></div>
+                                            <BulletList items={items} />
+                                        </div>
+                                    ))}
                                 </div>
-                            </Reveal>
-
-                            {/* Physical Courier */}
-                            <Reveal delay={40}>
-                                <div id="physical" className="content-card" style={{ scrollMarginTop: 100 }}>
-                                    <SectionHeader eyebrow="Tangible Documents" title="Physical Courier" italic="Service" icon={Truck} />
-                                    <p style={{
-                                        fontFamily: "var(--sans)", fontSize: "14px",
-                                        color: "var(--ink-4)", lineHeight: 1.85,
-                                        marginBottom: 24, fontWeight: 300,
-                                    }}>
-                                        For printed and notarized documents requiring physical delivery, we partner with trusted courier services to ensure safe and timely delivery.
-                                    </p>
-
-                                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16, marginBottom: 24 }}>
-                                        <div style={{
-                                            padding: "20px",
-                                            border: "1px solid var(--ink-7)",
-                                            borderRadius: "var(--radius)",
-                                            background: "var(--ink-9)",
-                                        }}>
-                                            <p style={{ fontFamily: "var(--mono)", fontSize: "8px", fontWeight: 500, letterSpacing: "0.12em", color: "var(--gold-dk)", marginBottom: 8 }}>
-                                                Processing Time
-                                            </p>
-                                            <p style={{ fontFamily: "var(--serif)", fontSize: "36px", fontWeight: 600, color: "var(--ink)", lineHeight: 1 }}>
-                                                1–2
-                                            </p>
-                                            <p style={{ fontSize: "11px", color: "var(--ink-4)", marginTop: 4 }}>Business days after notarization</p>
+                            </Card>
+                            {POLICIES.map(({ label, items, ...p }) => <Card key={p.id} {...p}><BulletList items={items} /></Card>)}
+                            <Card id="physical" eyebrow="Where applicable" title="Physical Courier" italic="Service" icon={Truck}>
+                                <p style={{ ...para, marginBottom: 20 }}>Printed or physically executed documents are sent within India when required and agreed. Courier services depend on the destination and availability.</p>
+                                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 }}>
+                                    {[["Dispatch", "On readiness", "After approvals and required payment"], ["Charges", "As quoted", "Courier, printing and stamping, where applicable"]].map(([l, v, d]) => (
+                                        <div key={l} style={{ ...tile, background: "var(--ink-9)" }}>
+                                            <p style={{ ...mono(8, "var(--gold-dk)"), marginBottom: 8 }}>{l}</p>
+                                            <p style={serif(28)}>{v}</p>
+                                            <p style={{ fontSize: 11, color: "var(--ink-4)", marginTop: 4 }}>{d}</p>
                                         </div>
-                                        <div style={{
-                                            padding: "20px",
-                                            border: "1px solid var(--ink-7)",
-                                            borderRadius: "var(--radius)",
-                                            background: "var(--ink-9)",
-                                        }}>
-                                            <p style={{ fontFamily: "var(--mono)", fontSize: "8px", fontWeight: 500, letterSpacing: "0.12em", color: "var(--gold-dk)", marginBottom: 8 }}>
-                                                Shipping Time
-                                            </p>
-                                            <p style={{ fontFamily: "var(--serif)", fontSize: "36px", fontWeight: 600, color: "var(--ink)", lineHeight: 1 }}>
-                                                2–3
-                                            </p>
-                                            <p style={{ fontSize: "11px", color: "var(--ink-4)", marginTop: 4 }}>Business days (varies by location)</p>
-                                        </div>
-                                    </div>
-
-                                    <div style={{
-                                        display: "flex", alignItems: "flex-start", gap: 14,
-                                        padding: "16px 20px",
-                                        background: "var(--ink-9)", border: "1px solid var(--ink-7)",
-                                        borderRadius: "var(--radius)",
-                                        borderLeft: "3px solid var(--gold)",
-                                    }}>
-                                        <MapPin style={{ width: 16, height: 16, color: "var(--gold-dk)", flexShrink: 0, marginTop: 2 }} />
-                                        <div>
-                                            <h4 style={{ fontFamily: "var(--serif)", fontSize: "14px", fontWeight: 600, color: "var(--ink)", marginBottom: 4 }}>
-                                                Shipping Partners
-                                            </h4>
-                                            <p style={{ fontSize: "12px", color: "var(--ink-4)", lineHeight: 1.6 }}>
-                                                We partner with leading courier services including DTDC, BlueDart, Delhivery, and India Post for pan-India delivery.
-                                            </p>
-                                        </div>
-                                    </div>
+                                    ))}
                                 </div>
-                            </Reveal>
-
-                            {/* Delivery Timeline */}
-                            <Reveal delay={60}>
-                                <div id="timeline" className="content-card" style={{ scrollMarginTop: 100 }}>
-                                    <SectionHeader eyebrow="Expected Delivery" title="Delivery Timeline" italic="by Service" icon={Clock} />
-                                    <div style={{ overflowX: "auto" }}>
-                                        <table className="timeline-table" style={{
-                                            width: "100%", borderCollapse: "collapse",
-                                            fontFamily: "var(--sans)", fontSize: "13px",
-                                        }}>
-                                            <thead>
-                                                <tr style={{ borderBottom: "1px solid var(--ink-7)" }}>
-                                                    {["Service Type", "Delivery Method", "Timeline"].map((h) => (
-                                                        <th key={h} style={{
-                                                            textAlign: "left", padding: "14px 12px",
-                                                            fontFamily: "var(--mono)", fontSize: "9px",
-                                                            fontWeight: 600, letterSpacing: "0.1em",
-                                                            textTransform: "uppercase", color: "var(--gold-dk)",
-                                                        }}>
-                                                            {h}
-                                                        </th>
-                                                    ))}
+                            </Card>
+                            <Card id="timeline" eyebrow="Expected Delivery" title="Delivery Timelines" italic="by Service" icon={Clock}>
+                                <div style={{ overflowX: "auto" }}>
+                                    <table className="timeline-table" style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                                        <thead><tr style={{ borderBottom: "1px solid var(--ink-7)" }}>{["Service Type", "Method", "Timeline"].map(h => <th key={h} style={{ ...mono(9, "var(--gold-dk)"), textAlign: "left", padding: "14px 12px", textTransform: "uppercase" }}>{h}</th>)}</tr></thead>
+                                        <tbody>
+                                            {TIMELINE_ROWS.map(([a, b, c]) => (
+                                                <tr key={a} style={{ borderBottom: "1px solid var(--ink-8)" }}>
+                                                    <td style={{ padding: "14px 12px", color: "var(--ink-3)", fontWeight: 500 }}>{a}</td>
+                                                    <td style={{ padding: "14px 12px" }}><span style={{ fontSize: 10, fontWeight: 600, padding: "3px 10px", borderRadius: 20, background: b === "Digital" ? "var(--gold-pale)" : "var(--ink-8)", color: b === "Digital" ? "var(--gold-dk)" : "var(--ink-4)" }}>{b}</span></td>
+                                                    <td style={{ padding: "14px 12px", color: "var(--gold-dk)", fontWeight: 600 }}>{c}</td>
                                                 </tr>
-                                            </thead>
-                                            <tbody>
-                                                {TIMELINE_ROWS.map((row, i) => (
-                                                    <tr key={i} style={{ borderBottom: i < TIMELINE_ROWS.length - 1 ? "1px solid var(--ink-8)" : "none" }}>
-                                                        <td style={{ padding: "14px 12px", color: "var(--ink-3)", fontWeight: 500 }}>{row[0]}</td>
-                                                        <td style={{ padding: "14px 12px" }}>
-                                                            <span style={{
-                                                                fontSize: "10px", fontWeight: 600,
-                                                                padding: "3px 10px", borderRadius: 20,
-                                                                background: row[1] === "Digital" ? "var(--gold-pale)" : "var(--ink-8)",
-                                                                color: row[1] === "Digital" ? "var(--gold-dk)" : "var(--ink-4)",
-                                                            }}>
-                                                                {row[1]}
-                                                            </span>
-                                                        </td>
-                                                        <td style={{ padding: "14px 12px", color: "var(--gold-dk)", fontWeight: 600 }}>{row[2]}</td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </Card>
+                            <Card id="delays" eyebrow="Dependencies" title="Delays &" italic="Third Parties" icon={AlertCircle}><BulletList items={DELAYS} /></Card>
+                            <Card id="client" eyebrow="Your part" title="Client" italic="Responsibilities" icon={CheckCircle}><BulletList items={CLIENT} /></Card>
+                            <Card id="tracking" eyebrow="Stay Updated" title="Progress &" italic="Escalation" icon={MapPin}><BulletList items={TRACKING} /></Card>
+                            <Card id="faq" eyebrow="Common Questions" title="Frequently Asked" italic="Questions" icon={Info}>
+                                {FAQS.map(([q, a]) => (
+                                    <div key={q} style={{ padding: "16px 0", borderBottom: "1px solid var(--ink-8)" }}>
+                                        <h4 style={{ ...serif(16), marginBottom: 8 }}>{q}</h4>
+                                        <p style={{ fontSize: 13, color: "var(--ink-4)", lineHeight: 1.7 }}>{a}</p>
                                     </div>
+                                ))}
+                            </Card>
+                            <Reveal delay={60}>
+                                <div className="content-card gold-accent">
+                                    <h3 style={{ ...serif(20), marginBottom: 10 }}>Important Note</h3>
+                                    <p style={para}>Timelines are estimates unless a signed agreement states otherwise. That agreement governs its engagement, subject to applicable law. Nothing here limits rights that cannot be excluded by law.</p>
                                 </div>
                             </Reveal>
 
-                            {/* Order Tracking */}
                             <Reveal delay={60}>
-                                <div id="tracking" className="content-card" style={{ scrollMarginTop: 100 }}>
-                                    <SectionHeader eyebrow="Stay Updated" title="Order" italic="Tracking" icon={MapPin} />
-                                    <p style={{
-                                        fontSize: "14px", color: "var(--ink-4)", marginBottom: 20,
-                                        lineHeight: 1.7,
-                                    }}>
-                                        Once your physical order is dispatched, you will receive:
-                                    </p>
-                                    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                                        {TRACKING_ITEMS.map((item, i) => (
-                                            <div key={i} style={{
-                                                display: "flex", alignItems: "center", gap: 12,
-                                                padding: "12px 16px",
-                                                border: "1px solid var(--ink-7)", borderRadius: "var(--radius)",
-                                                background: "var(--ink-9)",
-                                            }}>
-                                                <div style={{
-                                                    width: 28, height: 28, borderRadius: "50%",
-                                                    background: "var(--gold-pale)",
-                                                    display: "flex", alignItems: "center", justifyContent: "center",
-                                                }}>
-                                                    <CheckCircle style={{ width: 12, height: 12, color: "var(--gold-dk)" }} />
+                                <div id="contact" style={{ background: "var(--ink)", borderRadius: "var(--radius-lg)", overflow: "hidden", scrollMarginTop: 100 }}>
+                                    <div style={{ padding: "36px 36px 28px", background: "linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%)" }}>
+                                        <span style={{ ...mono(8, "var(--gold)"), display: "block", textTransform: "uppercase", marginBottom: 10 }}>Get in touch</span>
+                                        <h2 style={serif("clamp(22px, 3.5vw, 30px)", "white")}>Have questions about your delivery?</h2>
+                                        <p style={{ fontSize: 13.5, color: "rgba(255,255,255,0.4)", marginTop: 8, lineHeight: 1.7, fontWeight: 300 }}>For delivery, progress or escalation queries, contact support with your matter or order reference.</p>
+                                        <Ornament />
+                                    </div>
+                                    <div className="contact-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, padding: "24px 28px 28px", background: "var(--ink-2)" }}>
+                                        {[
+                                            { href: "mailto:support@mynyaymitra.in", icon: Mail, label: "Email", value: "support@mynyaymitra.in" },
+                                            { href: "tel:+917970596183", icon: Phone, label: "Phone", value: "+91 79705 96183" },
+                                        ].map(({ href, icon: Icon, label, value }) => (
+                                            <a key={href} href={href} className="contact-row">
+                                                <div style={box(36, 9, "rgba(201,168,76,0.1)", "1px solid rgba(201,168,76,0.2)")}><Icon style={icon(14, "var(--gold)")} /></div>
+                                                <div>
+                                                    <p style={{ ...mono(8, "rgba(255,255,255,0.3)"), textTransform: "uppercase", marginBottom: 3 }}>{label}</p>
+                                                    <p style={{ fontSize: 13, color: "rgba(255,255,255,0.65)" }}>{value}</p>
                                                 </div>
-                                                <span style={{ fontSize: "13px", color: "var(--ink-3)" }}>{item}</span>
-                                            </div>
+                                            </a>
                                         ))}
                                     </div>
                                 </div>
                             </Reveal>
 
-                            {/* FAQ */}
                             <Reveal delay={60}>
-                                <div id="faq" className="content-card" style={{ scrollMarginTop: 100 }}>
-                                    <SectionHeader eyebrow="Common Questions" title="Frequently Asked" italic="Questions" icon={FileText} />
-                                    <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-                                        {FAQS.map((faq, i) => (
-                                            <div key={i} style={{
-                                                padding: "20px 0",
-                                                borderBottom: i < FAQS.length - 1 ? "1px solid var(--ink-8)" : "none",
-                                            }}>
-                                                <h4 style={{
-                                                    fontFamily: "var(--serif)", fontSize: "16px",
-                                                    fontWeight: 600, color: "var(--ink)", marginBottom: 8,
-                                                }}>{faq.q}</h4>
-                                                <p style={{ fontSize: "13px", color: "var(--ink-4)", lineHeight: 1.7 }}>{faq.a}</p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </Reveal>
-
-                            {/* Disclaimer */}
-                            <Reveal delay={60}>
-                                <div style={{
-                                    borderRadius: "var(--radius-lg)",
-                                    border: "1px solid rgba(201,168,76,0.3)",
-                                    background: "var(--gold-pale)",
-                                    padding: "28px 32px",
-                                }}>
-                                    <div style={{ display: "flex", alignItems: "flex-start", gap: 16 }}>
-                                        <div style={{
-                                            width: 44, height: 44, borderRadius: 12, flexShrink: 0,
-                                            background: "rgba(201,168,76,0.15)", border: "1px solid rgba(201,168,76,0.3)",
-                                            display: "flex", alignItems: "center", justifyContent: "center",
-                                        }}>
-                                            <AlertCircle style={{ width: 18, height: 18, color: "var(--gold-dk)" }} />
-                                        </div>
-                                        <div>
-                                            <h3 style={{
-                                                fontFamily: "var(--serif)", fontSize: "20px",
-                                                fontWeight: 600, color: "var(--ink)", marginBottom: 10, letterSpacing: "-0.01em",
-                                            }}>
-                                                Important Note
-                                            </h3>
-                                            <p style={{
-                                                fontFamily: "var(--sans)", fontSize: "13.5px",
-                                                color: "var(--ink-3)", lineHeight: 1.8, fontWeight: 300,
-                                            }}>
-                                                Delivery times are estimates and may vary due to courier partner delays, weather conditions, or unforeseen circumstances.
-                                                NyayMitra is not liable for third-party delays beyond our control. For urgent matters, we recommend digital delivery.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </Reveal>
-
-                            {/* Contact */}
-                            <Reveal delay={60}>
-                                <div id="contact" className="content-card dark-accent" style={{ overflow: "hidden", scrollMarginTop: 100, padding: 0 }}>
-                                    <div style={{
-                                        padding: "36px 36px 28px",
-                                        position: "relative", overflow: "hidden",
-                                        background: "var(--ink)",
-                                    }}>
-                                        <div style={{
-                                            position: "absolute", inset: 0,
-                                            background: "linear-gradient(135deg, rgba(201,168,76,0.06) 0%, transparent 60%)",
-                                            pointerEvents: "none",
-                                        }} />
-                                        <div style={{
-                                            position: "absolute", right: -40, top: -40,
-                                            width: 200, height: 200, borderRadius: "50%",
-                                            background: "rgba(255,255,255,0.02)", pointerEvents: "none",
-                                        }} />
-
-                                        <div style={{ marginBottom: 10 }}>
-                                            <span style={{
-                                                fontFamily: "var(--mono)", fontSize: "8px", fontWeight: 500,
-                                                letterSpacing: "0.22em", textTransform: "uppercase",
-                                                color: "var(--gold)", display: "block", marginBottom: 10,
-                                            }}>
-                                                Need Help?
-                                            </span>
-                                            <h2 style={{
-                                                fontFamily: "var(--serif)",
-                                                fontSize: "clamp(22px, 3.5vw, 30px)",
-                                                fontWeight: 600, color: "white",
-                                                letterSpacing: "-0.02em", lineHeight: 1.2,
-                                            }}>
-                                                Have questions about your delivery?
-                                            </h2>
-                                            <p style={{
-                                                fontFamily: "var(--sans)", fontSize: "13.5px",
-                                                color: "rgba(255,255,255,0.4)", marginTop: 8, lineHeight: 1.7, fontWeight: 300,
-                                            }}>
-                                                For delivery-related concerns, tracking issues, or special requests, our support team is here to help.
-                                            </p>
-                                        </div>
-
-                                        <div style={{
-                                            display: "flex", alignItems: "center", gap: 12, marginTop: 24,
-                                        }}>
-                                            <div style={{ width: 32, height: 1, background: "linear-gradient(90deg, var(--gold-dk), var(--gold))" }} />
-                                            <Truck style={{ width: 9, height: 9, color: "var(--gold)" }} />
-                                            <div style={{ width: 16, height: 1, background: "linear-gradient(90deg, var(--gold), transparent)" }} />
-                                        </div>
-                                    </div>
-
-                                    <div style={{
-                                        display: "grid", gridTemplateColumns: "1fr 1fr",
-                                        gap: 12, padding: "24px 28px 28px",
-                                        background: "var(--ink-2)",
-                                    }}>
-                                        <a href="mailto:support@mynyaymitra.in" style={{
-                                            display: "flex", alignItems: "center", gap: 14,
-                                            padding: "16px 20px",
-                                            border: "1px solid rgba(255,255,255,0.08)",
-                                            borderRadius: "var(--radius)",
-                                            textDecoration: "none",
-                                            background: "rgba(255,255,255,0.04)",
-                                            transition: "all 0.22s",
-                                        }}
-                                            onMouseEnter={e => {
-                                                const a = e.currentTarget as HTMLAnchorElement
-                                                a.style.borderColor = "var(--gold)"
-                                                a.style.background = "rgba(201,168,76,0.08)"
-                                            }}
-                                            onMouseLeave={e => {
-                                                const a = e.currentTarget as HTMLAnchorElement
-                                                a.style.borderColor = "rgba(255,255,255,0.08)"
-                                                a.style.background = "rgba(255,255,255,0.04)"
-                                            }}
-                                        >
-                                            <div style={{
-                                                width: 36, height: 36, borderRadius: 9, flexShrink: 0,
-                                                background: "rgba(201,168,76,0.1)", border: "1px solid rgba(201,168,76,0.2)",
-                                                display: "flex", alignItems: "center", justifyContent: "center",
-                                                color: "var(--gold)",
-                                            }}>
-                                                <Mail style={{ width: 14, height: 14 }} />
-                                            </div>
-                                            <div>
-                                                <p style={{
-                                                    fontFamily: "var(--mono)", fontSize: "8px", fontWeight: 500,
-                                                    letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.3)",
-                                                    marginBottom: 3,
-                                                }}>Email</p>
-                                                <p style={{
-                                                    fontFamily: "var(--sans)", fontSize: "13px",
-                                                    color: "rgba(255,255,255,0.65)", fontWeight: 400,
-                                                }}>support@mynyaymitra.in</p>
-                                            </div>
-                                        </a>
-                                        <a href="tel:+917970596183" style={{
-                                            display: "flex", alignItems: "center", gap: 14,
-                                            padding: "16px 20px",
-                                            border: "1px solid rgba(255,255,255,0.08)",
-                                            borderRadius: "var(--radius)",
-                                            textDecoration: "none",
-                                            background: "rgba(255,255,255,0.04)",
-                                            transition: "all 0.22s",
-                                        }}
-                                            onMouseEnter={e => {
-                                                const a = e.currentTarget as HTMLAnchorElement
-                                                a.style.borderColor = "var(--gold)"
-                                                a.style.background = "rgba(201,168,76,0.08)"
-                                            }}
-                                            onMouseLeave={e => {
-                                                const a = e.currentTarget as HTMLAnchorElement
-                                                a.style.borderColor = "rgba(255,255,255,0.08)"
-                                                a.style.background = "rgba(255,255,255,0.04)"
-                                            }}
-                                        >
-                                            <div style={{
-                                                width: 36, height: 36, borderRadius: 9, flexShrink: 0,
-                                                background: "rgba(201,168,76,0.1)", border: "1px solid rgba(201,168,76,0.2)",
-                                                display: "flex", alignItems: "center", justifyContent: "center",
-                                                color: "var(--gold)",
-                                            }}>
-                                                <Phone style={{ width: 14, height: 14 }} />
-                                            </div>
-                                            <div>
-                                                <p style={{
-                                                    fontFamily: "var(--mono)", fontSize: "8px", fontWeight: 500,
-                                                    letterSpacing: "0.16em", textTransform: "uppercase", color: "rgba(255,255,255,0.3)",
-                                                    marginBottom: 3,
-                                                }}>Phone</p>
-                                                <p style={{
-                                                    fontFamily: "var(--sans)", fontSize: "13px",
-                                                    color: "rgba(255,255,255,0.65)", fontWeight: 400,
-                                                }}>+91 79705 96183</p>
-                                            </div>
-                                        </a>
-                                    </div>
-                                    <div style={{
-                                        padding: "16px 28px 24px",
-                                        background: "var(--ink-2)",
-                                        borderTop: "1px solid rgba(255,255,255,0.05)",
-                                        textAlign: "center",
-                                    }}>
-                                        <p style={{
-                                            fontSize: "11px", color: "rgba(255,255,255,0.25)",
-                                            fontFamily: "var(--mono)", letterSpacing: "0.06em",
-                                        }}>
-                                            Response time: Within 24 hours on business days.
-                                        </p>
-                                    </div>
-                                </div>
-                            </Reveal>
-
-                            {/* CTA Section */}
-                            <Reveal delay={60}>
-                                <div style={{
-                                    borderRadius: "var(--radius-lg)",
-                                    background: "linear-gradient(135deg, var(--ink) 0%, var(--ink-2) 100%)",
-                                    padding: "48px 40px",
-                                    textAlign: "center",
-                                    border: "1px solid rgba(201,168,76,0.15)",
-                                }}>
-                                    <h2 style={{
-                                        fontFamily: "var(--serif)",
-                                        fontSize: "clamp(24px, 4vw, 32px)",
-                                        fontWeight: 600, color: "white",
-                                        marginBottom: 16, letterSpacing: "-0.02em",
-                                    }}>
-                                        Ready to get the legal help you deserve?
-                                    </h2>
-                                    <p style={{
-                                        fontSize: "14px", color: "rgba(255,255,255,0.5)",
-                                        marginBottom: 28, maxWidth: 500, marginLeft: "auto", marginRight: "auto",
-                                    }}>
-                                        Join thousands of Indians who trust NyayMitra for clear, accessible, and verified legal guidance.
-                                    </p>
+                                <div style={{ borderRadius: "var(--radius-lg)", background: "linear-gradient(135deg, var(--ink) 0%, var(--ink-2) 100%)", padding: "48px 40px", textAlign: "center", border: "1px solid rgba(201,168,76,0.15)" }}>
+                                    <h2 style={{ ...serif("clamp(24px, 4vw, 32px)", "white"), marginBottom: 16 }}>Need a partner for your legal operations?</h2>
+                                    <p style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", maxWidth: 500, margin: "0 auto 28px" }}>Talk to us about contracts, compliance and managed legal support for your business.</p>
                                     <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-                                        <Link href="/legal-ai" className="btn-ink" style={{ background: "var(--gold)", color: "var(--ink)" }}>
-                                            <Sparkles style={{ width: 13, height: 13 }} />
-                                            Ask Legal AI
-                                        </Link>
-                                        <Link href="/lawyers" className="btn-ghost" style={{ borderColor: "rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.8)" }}>
-                                            Find Lawyers
-                                            <ChevronRight style={{ width: 12, height: 12 }} />
-                                        </Link>
+                                        <Link href="/contact" className="btn-ink" style={{ background: "var(--gold)", color: "var(--ink)" }}>Contact our team</Link>
+                                        <Link href="/startup-legal" className="btn-ghost" style={{ borderColor: "rgba(255,255,255,0.2)", color: "rgba(255,255,255,0.8)" }}>View pricing</Link>
                                     </div>
                                 </div>
                             </Reveal>
-
                         </div>
                     </div>
                 </div>
 
-                {/* ── FOOTER ───────────────────────────────────────────────────────────── */}
-                <footer style={{
-                    background: "var(--ink)",
-                    borderTop: "1px solid rgba(255,255,255,0.05)",
-                    padding: "24px 28px",
-                }}>
-                    <div className="footer-container" style={{
-                        maxWidth: 1200, margin: "0 auto",
-                        display: "flex", alignItems: "center", justifyContent: "space-between",
-                        flexWrap: "wrap", gap: 12,
-                    }}>
-                        <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-                            <div style={{
-                                width: 38, height: 38, borderRadius: 10,
-                                background: "var(--ink)",
-                                display: "flex", alignItems: "center", justifyContent: "center",
-                                boxShadow: "0 2px 12px rgba(12,11,9,0.2)",
-                                position: "relative", overflow: "hidden", flexShrink: 0,
-                            }}>
-                                <div style={{
-                                    position: "absolute", inset: 0,
-                                    background: "linear-gradient(135deg, rgba(201,168,76,0.15) 0%, transparent 60%)",
-                                }} />
-                                <Scale style={{ color: "var(--gold)", width: 16, height: 16, position: "relative", zIndex: 1 }} />
-                            </div>
-                            <span style={{
-                                fontFamily: "var(--serif)", fontSize: "16px",
-                                fontWeight: 600, color: "rgba(255,255,255,0.7)", lineHeight: 1,
-                            }}>NyayMitra</span>
+                <footer style={{ background: "var(--ink)", borderTop: "1px solid rgba(255,255,255,0.05)", padding: "24px clamp(20px, 4vw, 64px)" }}>
+                    <div style={{ ...row(12), maxWidth: 1500, margin: "0 auto", justifyContent: "space-between", flexWrap: "wrap" }}>
+                        <Link href="/" style={{ ...row(10), textDecoration: "none" }}>
+                            <div style={box(30, 8, "rgba(255,255,255,0.05)", "1px solid rgba(201,168,76,0.2)")}><Scale style={icon(13, "var(--gold)")} /></div>
+                            <span style={{ ...serif(16, "rgba(255,255,255,0.7)"), lineHeight: 1 }}>NyayMitra</span>
                         </Link>
-
-                        <p style={{ fontFamily: "var(--mono)", fontSize: "9px", color: "rgba(255,255,255,0.2)", letterSpacing: "0.08em" }}>
-                            © {new Date().getFullYear()} NyayMitra. All rights reserved.
-                        </p>
-
+                        <p style={mono(9, "rgba(255,255,255,0.2)")}>© {new Date().getFullYear()} NyayMitra. All rights reserved.</p>
                         <div style={{ display: "flex", gap: 4 }}>
-                            {[
-                                { label: "Privacy", href: "/privacy-policy" },
-                                { label: "Shipping", href: "/Shipping&DeliveryPolicy" },
-                                { label: "Contact", href: "/contact" },
-                            ].map(({ label, href }) => (
-                                <Link key={label} href={href} style={{
-                                    fontFamily: "var(--sans)", fontSize: "12px",
-                                    color: "rgba(255,255,255,0.3)", textDecoration: "none",
-                                    padding: "4px 10px", borderRadius: 6, transition: "all 0.16s",
-                                }}
-                                    onMouseEnter={e => (e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.65)"}
-                                    onMouseLeave={e => (e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.3)"}
-                                >{label}</Link>
+                            {[["Privacy", "/privacy"], ["Terms", "/terms"], ["Shipping", "/shipping-policy"], ["Contact", "/contact"]].map(([label, href]) => (
+                                <Link key={label} href={href} className="foot-link">{label}</Link>
                             ))}
                         </div>
                     </div>
                 </footer>
-
             </div>
         </>
     )
