@@ -24,7 +24,7 @@ import {
   FileSignature, Briefcase, Users, AlertCircle, HeartHandshake, Handshake, Layers, ClipboardList,
   Store, Network, Workflow, Cpu, TriangleAlert, Lightbulb, Headset, Factory,
   Stethoscope, Megaphone, Search, Folder, LayoutDashboard, FileSearch, GitCompare, Send, Loader2,
-  Check, Pause, Play, Pencil, RotateCcw, Eye, FolderCheck,
+  Check, Pause, Play, Pencil, RotateCcw, Eye, FolderCheck, Recycle, Leaf, ClipboardCheck, ShieldCheck, BadgeCheck, PlugZap, Car, BatteryCharging, Package, Ship,
 } from "lucide-react"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
@@ -52,6 +52,8 @@ const waDemo = wa("I'd like a demo of the NyayMitra legal technology workspace."
 const waOneTime = wa("I'd like a quote for a one time legal project.")
 const waNetwork = wa("I'd like to connect with the NyayMitra legal operations team.")
 const waSecurity = wa("I'd like to discuss our security requirements with the NyayMitra team.")
+const waAudit = wa("Hi NyayMitra, I'd like to discuss third party environmental audit requirements for my business.")
+const waEnvironmentalCompliance = wa("Hi NyayMitra, I need assistance with EPR, environmental compliance or product certification for my business.")
 
 const waProblems: Record<string, string> = {
   money: wa("I need help recovering money that was not returned to me."),
@@ -179,6 +181,53 @@ const INDUSTRIES = [
   { icon: Sparkles, label: "D2C Brands" }, { icon: Megaphone, label: "Agencies" },
   { icon: Cpu, label: "IT Companies" }, { icon: Stethoscope, label: "Healthcare" },
   { icon: Briefcase, label: "Professional Firms" }, { icon: Lightbulb, label: "Startups" },
+]
+
+/* Proposed offerings: confirm each with the team before production deployment. */
+type EnvironmentalAuditService = { id: string; icon: typeof Recycle; title: string; points: string[] }
+
+const ENVIRONMENTAL_AUDIT_SERVICES: EnvironmentalAuditService[] = [
+  {
+    id: "ewaste", icon: Recycle, title: "E-Waste Compliance & Audits",
+    points: ["E-waste management compliance assessments", "Recycler and refurbisher due diligence", "Waste management documentation review", "Regulatory gap identification"]
+  },
+  {
+    id: "epr", icon: Leaf, title: "Extended Producer Responsibility (EPR)",
+    points: ["EPR registration and compliance support", "E-waste, plastic, battery and tyre waste obligations", "EPR credit documentation support", "Annual returns and regulatory coordination"]
+  },
+  {
+    id: "env-audit", icon: ClipboardCheck, title: "Environmental & Regulatory Audits",
+    points: ["Environmental compliance assessments", "Manufacturing facility compliance reviews", "Regulatory documentation verification", "Corrective action recommendations"]
+  },
+  {
+    id: "supplier", icon: ShieldCheck, title: "Third Party & Supplier Audits",
+    points: ["Independent supplier compliance assessments", "Vendor and recycling partner due diligence", "Operational compliance reviews", "Risk identification and reporting"]
+  },
+  {
+    id: "certification", icon: BadgeCheck, title: "Product Certification & Standards",
+    points: ["BIS certification assistance", "ISI certification coordination", "Compulsory Registration Scheme (CRS) support", "Foreign Manufacturers Certification Scheme (FMCS) assistance"]
+  },
+  {
+    id: "advisory", icon: FolderCheck, title: "Compliance Management & Advisory",
+    points: ["Regulatory documentation management", "Compliance gap assessments", "Filing and renewal coordination", "Ongoing regulatory compliance support"]
+  },
+]
+
+const EA_INDUSTRIES: { icon: typeof Recycle; label: string }[] = [
+  { icon: PlugZap, label: "Electronics & Electrical Equipment" },
+  { icon: Factory, label: "Manufacturing & Industrial" },
+  { icon: Recycle, label: "E-Waste Recyclers" },
+  { icon: Car, label: "Automotive & EV" },
+  { icon: BatteryCharging, label: "Battery Manufacturers" },
+  { icon: Package, label: "FMCG & Plastic Packaging" },
+  { icon: Ship, label: "Importers & Brand Owners" },
+]
+
+const EA_STEPS = [
+  { n: "01", t: "Requirement Assessment", d: "Understand your business, regulatory obligations and audit requirements." },
+  { n: "02", t: "Specialist Coordination", d: "Coordinate the engagement with an appropriate third party audit team." },
+  { n: "03", t: "Audit & Evaluation", d: "Specialists assess applicable compliance requirements, documentation and operational practices." },
+  { n: "04", t: "Reporting & Follow-up", d: "Coordinate audit findings, corrective actions and subsequent compliance requirements." },
 ]
 
 /* ─── FAQ (rendered as safe React nodes; `text` feeds the FAQPage JSON-LD) ───── */
@@ -2279,6 +2328,141 @@ function IndustriesBanner() {
   )
 }
 
+/* ═══ ENVIRONMENTAL COMPLIANCE & THIRD-PARTY AUDITS ═══════════════════════════ */
+const EaStyles = () => (
+  <style>{`
+.nm-root .ea-aud{text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-dk);margin:0 0 36px}
+.nm-root .ea-grid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.nm-root .ea-grid>li{display:flex;min-width:0}
+.nm-root .ea-grid>li>div{display:flex;width:100%;min-width:0}
+.nm-root .ea-card{display:flex;flex-direction:column;gap:16px;width:100%;padding:28px 26px;background:var(--white);border:1px solid var(--ink-7);border-radius:var(--radius-lg);transition:transform .28s var(--ease),box-shadow .28s,border-color .28s}
+.nm-root .ea-card:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 16px 44px rgba(12,11,9,.07)}
+.nm-root .ea-ic{width:44px;height:44px;border-radius:11px;border:1px solid var(--gold);background:var(--gold-pale);color:var(--gold-dk);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nm-root .ea-card h3{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;color:var(--ink)}
+.nm-root .ea-pts{list-style:none;display:flex;flex-direction:column;gap:9px}
+.nm-root .ea-pts li{display:flex;gap:9px;align-items:flex-start;font-family:var(--sans);font-size:12.5px;line-height:1.55;color:var(--ink-4)}
+.nm-root .ea-note{max-width:760px;margin:26px auto 0;text-align:center;font-family:var(--sans);font-size:12.5px;line-height:1.8;font-weight:300;color:var(--ink-4)}
+.nm-root .ea-ind{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:36px}
+.nm-root .ea-ind li{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ink-7);border-radius:100px;background:var(--ink-9);font-family:var(--sans);font-size:12px;font-weight:500;color:var(--ink-3)}
+.nm-root .ea-ind li svg{color:var(--gold-dk);flex-shrink:0}
+.nm-root .ea-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:56px;counter-reset:none}
+.nm-root .ea-step{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.nm-root .ea-step::after{content:"";position:absolute;top:21px;left:52px;right:-12px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.nm-root .ea-step:last-child::after{display:none}
+.nm-root .ea-num{width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);background:var(--white);color:var(--gold-dk);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:500;position:relative;z-index:1}
+.nm-root .ea-step h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25;color:var(--ink);margin-top:6px}
+.nm-root .ea-step p{font-family:var(--sans);font-size:12.5px;line-height:1.7;font-weight:300;color:var(--ink-4)}
+.nm-root .ea-cta{position:relative;overflow:hidden;margin-top:56px;padding:clamp(28px,4vw,52px);border-radius:var(--radius-xl);background:var(--ink);border:1px solid rgba(201,168,76,.3);text-align:center}
+.nm-root .ea-cta::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 80% at 50% 0%,rgba(201,168,76,.14),transparent 65%)}
+.nm-root .ea-cta>*{position:relative}
+.nm-root .ea-cta h3{font-family:var(--serif);font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.02em;line-height:1.15;color:#fff}
+.nm-root .ea-cta p.ea-cta-d{font-family:var(--sans);font-size:14px;line-height:1.8;font-weight:300;color:rgba(255,255,255,.75);max-width:600px;margin:14px auto 26px}
+.nm-root .ea-cta-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.nm-root .ea-btn-light{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+.nm-root .ea-btn-light:hover{background:#fff;color:var(--ink);border-color:#fff;transform:translateY(-2px)}
+.nm-root .ea-disc{max-width:760px;margin:22px auto 0;text-align:center;font-family:var(--sans);font-size:11px;line-height:1.8;font-weight:300;color:var(--ink-5)}
+@media (max-width:1000px){.nm-root .ea-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nm-root .ea-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.nm-root .ea-step:nth-child(2)::after{display:none}}
+@media (max-width:620px){
+.nm-root .ea-grid{grid-template-columns:minmax(0,1fr)}
+.nm-root .ea-steps{grid-template-columns:minmax(0,1fr);gap:0}
+.nm-root .ea-step{flex-direction:row;flex-wrap:wrap;column-gap:16px;padding-bottom:24px}
+.nm-root .ea-step>div.ea-body{flex:1;min-width:0}
+.nm-root .ea-step h3{margin-top:0}
+.nm-root .ea-step::after,.nm-root .ea-step:nth-child(2)::after{display:block;top:42px;bottom:0;left:21px;right:auto;width:1px;height:auto;background:linear-gradient(var(--gold),transparent)}
+.nm-root .ea-step:last-child::after{display:none}
+.nm-root .ea-cta-btns .btn{width:100%}
+}
+`}</style>
+)
+
+function EnvironmentalAuditSection() {
+  return (
+    <section id="environmental-audits" aria-label="Environmental compliance and third party audit services" className="section-pad" style={{ background: "var(--white)", borderBottom: "1px solid var(--ink-7)" }}>
+      <EaStyles />
+      <div className="max-w" style={{ padding: "0 clamp(20px, 3vw, 48px)" }}>
+        <SectionHead
+          eyebrow="ENVIRONMENTAL & REGULATORY COMPLIANCE"
+          title="Environmental Compliance & Third Party Audits"
+          desc="Navigate complex environmental regulations, waste management obligations and product compliance requirements with specialist led third party audit services. NyayMitra coordinates technical assessments, regulatory compliance and documentation for manufacturers, importers, recyclers and growing enterprises."
+          mb={22}
+        />
+        <Reveal><p className="ea-aud">For Manufacturers, Producers, Importers &amp; Recyclers</p></Reveal>
+
+        <ul className="ea-grid">
+          {ENVIRONMENTAL_AUDIT_SERVICES.map((s, i) => {
+            const Icon = s.icon
+            return (
+              <li key={s.id}>
+                <Reveal delay={i * 50} style={{ display: "flex", width: "100%" }}>
+                  <article className="ea-card" aria-labelledby={`ea-${s.id}`}>
+                    <span className="ea-ic" aria-hidden="true"><Icon style={{ width: 20, height: 20 }} /></span>
+                    <h3 id={`ea-${s.id}`}>{s.title}</h3>
+                    <ul className="ea-pts">
+                      {s.points.map(p => (
+                        <li key={p}>
+                          <CheckCircle aria-hidden="true" style={{ width: 12, height: 12, color: "var(--gold-dk)", flexShrink: 0, marginTop: 4 }} />
+                          <span>{p}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                </Reveal>
+              </li>
+            )
+          })}
+        </ul>
+
+        <Reveal>
+          <p className="ea-note">
+            NyayMitra coordinates environmental compliance services, e-waste compliance audits, EPR compliance services, battery waste and plastic waste management compliance, supplier compliance audits and BIS certification assistance for businesses in India, subject to scope and availability.
+          </p>
+        </Reveal>
+
+        <Reveal>
+          <ul className="ea-ind" aria-label="Industries supported by environmental compliance services">
+            {EA_INDUSTRIES.map(it => {
+              const Icon = it.icon
+              return <li key={it.label}><Icon aria-hidden="true" style={{ width: 14, height: 14 }} />{it.label}</li>
+            })}
+          </ul>
+        </Reveal>
+
+        <Reveal>
+          <ol className="ea-steps" aria-label="Audit engagement process">
+            {EA_STEPS.map(s => (
+              <li key={s.n} className="ea-step">
+                <span className="ea-num" aria-hidden="true">{s.n}</span>
+                <div className="ea-body">
+                  <h3><span className="sr-only" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Step {s.n}: </span>{s.t}</h3>
+                  <p>{s.d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+
+        <Reveal>
+          <div className="ea-cta">
+            <h3>Stay Ahead of Environmental &amp; Regulatory Obligations.</h3>
+            <p className="ea-cta-d">Discuss your audit requirements with our team and access specialist led environmental compliance support tailored to your business.</p>
+            <div className="ea-cta-btns">
+              <a href={waAudit} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
+                <WaSvg size={14} />Request an Audit Assessment
+              </a>
+              <a href={waEnvironmentalCompliance} target="_blank" rel="noopener noreferrer" className="btn ea-btn-light">
+                Discuss Compliance Requirements<ArrowUpRight style={{ width: 13, height: 13 }} />
+              </a>
+            </div>
+          </div>
+          <p className="ea-disc">
+            Technical audits and specialist assessments are coordinated through independent third party professionals, subject to applicable qualifications, authorisations, service availability and agreed engagement scope. Audit and certification services are separately scoped and quoted.
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
 interface Profile { id: string; name: string; email: string; role: "lawyer" | "user"; avatar?: string; phoneNumber?: string }
 
 /* ─── MAIN ───────────────────────────────────────────────────────────────────── */
@@ -2758,6 +2942,9 @@ export default function HomePage() {
               </p>
             </div>
           </section>
+
+          {/* ═══ ENVIRONMENTAL COMPLIANCE & THIRD-PARTY AUDITS ═══ */}
+          <EnvironmentalAuditSection />
 
           {/* ═══ TECHNOLOGY SHOWCASE ═══ */}
           <section id="technology" aria-label="NyayMitra technology" className="section-pad" style={{ background: "var(--white)" }}>
