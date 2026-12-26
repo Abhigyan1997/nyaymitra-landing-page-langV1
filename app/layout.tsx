@@ -96,33 +96,31 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={playfair.variable}>
       <head>
         {/* ✅ JSON-LD UPDATED */}
-        <Script
-          id="ld-json"
+        <script
           type="application/ld+json"
-          strategy="afterInteractive"
-        >
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "LegalService",
-            name: "NyayMitra",
-            url: "https://mynyaymitra.in",
-            description:
-              "Legal Operations & Compliance Support Platform for Startups, MSMEs and Growing Businesses.",
-            areaServed: "India",
-            serviceType: [
-              "Legal Operations",
-              "Business Compliance",
-              "Startup Documentation",
-              "Employment Documentation",
-              "Vendor Agreements",
-              "Legal Notice Coordination",
-              "Trademark Coordination",
-              "Shop Establishment Registration",
-              "Compliance Audit",
-              "Multi-City Registration Support",
-            ],
-          })}
-        </Script>
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              "@id": "https://mynyaymitra.in/#organization",
+              name: "NyayMitra",
+              legalName: "NyayMitra Technologies Private Limited",
+              url: "https://mynyaymitra.in",
+              email: "support@mynyaymitra.in",
+              areaServed: "IN",
+              sameAs: [
+                "https://www.linkedin.com/company/nyaymitra-tech-pvt-ltd",
+                "https://www.instagram.com/mynyaymitra.in",
+              ],
+              knowsAbout: [
+                "Legal operations",
+                "Contract lifecycle management",
+                "Business compliance",
+                "Environmental compliance and EPR",
+              ],
+            }),
+          }}
+        />
 
         {/* ✅ GOOGLE ANALYTICS */}
         <Script
